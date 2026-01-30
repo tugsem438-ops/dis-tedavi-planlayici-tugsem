@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <title> YEni Kullanıcı Ekle - Diş tedavi planlayıcı</title>
+    <meta name="viewport" content="width=device-width, inital-scale=1"/>
+    <link rel="stylesheet" href="{{ url_for('static, filename='style.css') }}"/>
+    <style>
+      /* Basit inline stil,dilediğin gibi style.css'de taşıyabilirsin */
+      body {
+        background-color: #f0f4f8;
+        font-family: 'Segoe UI',  Tahoma, Geneva, Verdana, sans-serif;
+        margin:0; padding: 0;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        min-height: 100vh;
+        padding-top: 60px;
+        color:#333;
+      }
+      .container {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        text-align: center;
+        font-size: 2.2rem;
+      }
+      form label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        font-size: 1rem;
+        color: #374151;
+      }
+      form input[type="text"],
+      form input[type="email"] {
+        width:100%;
+        padding: 12px 14px;
+        margin-bottom: 24px;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: border-color 0.3 ease;
+      }
+
+      form input[type="text"]:focus,
+      form input[type="email"]:focus {
+        outline:none;
+        border-color: #3b82f6;
+        box-shadow: 0 0 8px rgba(59,130,246,0.3);
+      }
+      .button-group {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      button[type="submit"] {
+        background-color: #2563eb;
+        border: none;
+        padding: 12px 28px;
+        border-radius: 8px;
+        color: white;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background-color 0.25s ease;
+      }
+      button[type="submit"]:hover {
+        background-color: #1e40af;
+      }
+      a.cancel-button {
+        color: #6b7280;
+        text-decoration: nano;
+        font-weight: 600;
+        font-size: 1rem;
+        padding: 12px 28px;
+        border-radius: 8px;
+        border: 2px solid transparent;
+        transition: all 0.25s ease;
+      }
+      a.cancel-button:hover {
+        color: #2563eb;
+        border-color: #2563eb;
+      }
+      .info-text {
+        font-size: 0.85rem;
+        color: #6b7280;
+        margin-bottom: 16px;
+      }
+      @media (max-width: 480px) {
+        .container {
+          padding: 30px 20px 40px 20px;
+          width: 100%;
+        }
+        h1 {
+          font-size: 1.8rem;
+          margin-bottom: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container" role="main" aria-labelledy="form-header">
+    <h1 id="form-header">Yeni kullanıcı Kaydı</h1>
+    <p class="info-text">Lütfen aşağıdaki alanlarını doldurarak yeni kullanıcı kaydı oluşturun.</p>
+    <form action="{{ url_for('yeni_kullaici') }}" method="POST" novalidate>
+    <label for="name"> Ad Soyad>span aria-hidden="true" style="color:#ef4444;">*</span></label>
+   <input
+    type="text"
+    id="name"
+    name="isim"
+    placeholder="örn. Ayşe Yılmaz"
+    required
+    aria-required="true"
+    aria-describedby="nameHelp"
+    />
+   <small id="nameHelp" style="color:#6b7280;"font-size:.85rem; margin-top:-20px; margin-bottom:20px; display:block;">
+      Ad ve soyadınızı eksiksiz giriniz.
+  </small>
+
+  <label for="email">E-posta <span aria-hidden="true" style="color:#ef4444;">*</span></label>
+  <input
+  type="email"
+  id="email"
+  name="email"
+  placeholder="örnek@eposta.com"
+  required
+  aria-required="true"
+  aria-describedby="emailHelp"
+  />
+  <small id="emailHelp" style="color:#6b7280; font-size:0.85rem; margin-top:-20px; margin-bottom:30px; display: block;">
+      Geçerli bir e-posta adresi giriniz. E-posta kayıt sonrası iletişim için kullanılacaktır.
+  </small>
+
+  <div class="button-group">
+    <button type="submit" aria-label="Yeni kullanıcıyı kaydet">Keydet</button>
+    <a href="{{ url_for('index') }}" class="cancel-button" role="button" aria-label="İptal et ve ana sayfaya dön">İptal</a>
+  </div>
+      </form>
+    </div>
+  </body>
+</html>       

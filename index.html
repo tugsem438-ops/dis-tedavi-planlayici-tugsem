@@ -1,0 +1,719 @@
+!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diş Tedavi Platformu — Harita & Teklif</title>
+
+  <!-- Google font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ===========================
+       GLOBAL / RESET
+       =========================== */
+    :root{
+      --primary:#004aad;
+      --primary-600:#00337a;
+      --accent:#00bcd4;
+      --muted:#6b7280;
+      --bg: #f2f5f9;
+      --card:#ffffff;
+      --danger:#dc2626;
+      --radius:12px;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg,#f9fbff 0%, #eef7fb 60%);
+      color:#111827;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+      padding:28px;
+  -  }
+
+    .sr-only { position:absolute !important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+    /* ===========================
+       LAYOUT
+       =========================== */
+    header.site-header{
+      background: linear-gradient(90deg,var(--primary),#1160cc);
+      color:white;
+      border-radius: var(--radius);
+      padding:20px 28px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      box-shadow: 0 8px 30px rgba(2, 6, 23, 0.08);
+    }
+    header .brand{
+      display:flex;
+      gap:14px;
+      align-items:center;
+    }
+    header .brand .logo{
+      width:46px; height:46px;
+      background: white;
+      border-radius:10px;
+      display:flex;align-items:center;justify-content:center;
+      color:var(--primary); font-weight:700;
+      box-shadow:0 4px 10px rgba(0,0,0,0.06);
+    }
+    header h1{font-size:1.15rem; font-weight:700; margin-bottom:4px}
+    header p{font-size:0.85rem; opacity:.95; margin:0; color:rgba(255,255,255,0.95)}
+
+    /* top actions */
+    .top-actions{display:flex;gap:12px;align-items:center}
+    .btn{display:inline-flex;gap:8px;align-items:center;justify-content:center;padding:10px 14px;border-radius:8px;border:none;cursor:pointer;font-weight:600}
+    .btn-primary{background:var(--accent); color:#04202b; box-shadow:0 6px 18px rgba(2,136,209,0.12)}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.12);color:white}
+
+    /* Page container */
+    .page { max-width:1150px;margin:28px auto; display:grid; gap:24px; grid-template-columns: 1fr 380px; align-items:start; }
+    @media (max-width:1024px){ .page{ grid-template-columns:1fr; padding:10px } }
+
+    /* Left column card */
+    .card{
+      background:var(--card);
+      border-radius:12px;
+      padding:22px;
+      box-shadow: 0 10px 30px rgba(2,6,23,0.06);
+    }
+
+    /* ===========================
+       HERO / INTRO
+       =========================== */
+    .hero{
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      margin-bottom:8px;
+    }
+    .hero .lead{
+      font-size:1.05rem;
+      color:var(--muted);
+      line-height:1.6;
+    }
+    .hero .big{
+      font-size:1.5rem;
+      font-weight:800;
+      color:#0b3c79;
+    }
+
+    /* ===========================
+       TOOTH MAP
+       =========================== */
+    .tooth-map{
+      margin-top:6px;
+    }
+    .tooth-grid{
+      display:grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap:12px;
+      margin-top:18px;
+      align-items:center;
+      justify-items:center;
+    }
+    .tooth{
+      width:64px; height:64px;
+      border-radius:10px;
+      display:flex;align-items:center;justify-content:center;
+      background: linear-gradient(180deg,#ffffff,#f5f8fb);
+      border:2px solid transparent;
+      cursor:pointer;
+      transition: transform .14s ease, box-shadow .14s ease, border-color .12s;
+      position:relative;
+      box-shadow: 0 6px 16px rgba(12,41,82,0.03);
+    }
+    .tooth:hover{ transform: translateY(-6px) scale(1.03); border-color: rgba(0, 67, 170, 0.08); box-shadow: 0 12px 40px rgba(7, 31, 64, 0.06)}
+    .tooth::after{ content: attr(data-number); position:absolute; bottom:-18px; left:50%; transform:translateX(-50%); font-size:0.8rem; color: #4b5563 }
+    .tooth .icon{ width:34px; height:34px; background-image:url("https://img.icons8.com/ios-filled/50/000000/tooth.png"); background-size:contain; opacity:.95; }
+    .tooth.selected{ border-color:var(--accent); box-shadow:0 12px 34px rgba(2,136,209,0.09) }
+    .tooth.small{ width:52px; height:52px }
+
+    /* treatment popup */
+    .treatment-popup{
+      position:absolute;
+      top: -8px;
+      left: 50%;
+      transform:translate(-50%, -110%);
+      background:white;
+      padding:10px;
+      border-radius:10px;
+      box-shadow:0 8px 30px rgba(2,6,23,0.08);
+      border:1px solid rgba(12,41,82,0.04);
+      z-index:30;
+      display:flex;
+      gap:8px;
+      min-width:220px;
+      justify-content:center;
+    }
+    .treatment-popup button{ padding:8px 10px; border-radius:8px; border:none; cursor:pointer; font-weight:600 }
+    .treatment-popup .impt{ background:linear-gradient(90deg,#fde68a,#f59e0b); color:#111 }
+    .treatment-popup .zirk{ background:linear-gradient(90deg,#dbeafe,#60a5fa); color:#04264a }
+    .treatment-popup .combo{ background:linear-gradient(90deg,#fdeef7,#f472b6); color:#3a074d }
+
+    /* ===========================
+       RIGHT COLUMN: SUMMARY & PRICES
+       =========================== */
+    .summary-box { position:sticky; top:28px; display:flex; flex-direction:column; gap:12px }
+    .summary-list{ display:flex; flex-direction:column; gap:8px; padding:12px; border-radius:10px; background:linear-gradient(180deg,#fbfeff,#f8fbff) }
+    .summary-item{ display:flex; justify-content:space-between; gap:10px; align-items:center; padding:8px 6px; border-radius:8px }
+    .summary-item small{ color:var(--muted); font-size:0.86rem; }
+    .price-big{ font-size:1.3rem; font-weight:800; color:#083862 }
+
+    /* small helpers */
+    .muted{ color:var(--muted) }
+    .muted-block{ font-size:0.9rem; color:var(--muted) }
+
+    /* DETAILS / TABLE */
+    table.pricetable{ width:100%; border-collapse:collapse; margin-top:12px; font-size:0.95rem }
+    table.pricetable th, table.pricetable td{ padding:10px 8px; text-align:left }
+    table.pricetable tr:nth-child(even){ background:#fbfdff }
+    table.pricetable th{ font-weight:700; color:#0b3c79; border-bottom:1px solid rgba(10,30,60,0.06) }
+
+    /* ===========================
+       ACCORDION / FAQ
+       =========================== */
+    .faq .q{ padding:12px 14px; border-radius:10px; background:#fff; border:1px solid rgba(10,30,60,0.03); margin-top:10px; cursor:pointer; }
+    .faq .a{ padding:12px 14px; color:var(--muted); line-height:1.5; display:none; background:#fbfdff; border-radius:8px; margin-top:8px }
+
+    /* ===========================
+       TESTIMONIALS
+       =========================== */
+    .testimonials{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:8px }
+    .testimonials .card{ padding:14px; background:linear-gradient(180deg,#ffffff,#fafcff); border-radius:10px; box-shadow:0 6px 18px rgba(2,6,23,0.03) }
+    @media (max-width:900px){ .testimonials{ grid-template-columns:repeat(1,1fr) } }
+
+    /* ===========================
+       FORM
+       =========================== */
+    form .row{ display:flex; gap:8px }
+    form label{ font-weight:600; font-size:0.92rem; color:#0b3c79; margin-bottom:8px; display:block }
+    input[type="text"], input[type="tel"], textarea, input[type="email"]{
+      width:100%; padding:10px 12px; border-radius:8px; border:1px solid rgba(15,23,42,0.06); background:white; font-size:0.95rem;
+    }
+
+    .footer{ text-align:center; color:var(--muted); font-size:0.9rem; margin-top:20px; }
+
+    /* ===========================
+       ANIMATIONS (price)
+       =========================== */
+    .price-anim { animation: slideUpFade .38s ease-out; }
+    @keyframes slideUpFade { from { opacity:0; transform:translateY(8px) } to { opacity:1; transform:none } }
+
+    /* ===========================
+       SMALL SCREEN ADJUSTS
+       =========================== */
+    @media (max-width:640px){
+      header{ flex-direction:column; align-items:flex-start; gap:10px }
+      .tooth-grid{ grid-template-columns: repeat(4, 1fr) }
+      .page{ grid-template-columns: 1fr }
+    }
+
+    /* extra long section spacing to increase total file length (cosmetic) */
+    .spacer{ height:18px }
+    .big-note{ padding:14px; border-radius:10px; background:linear-gradient(90deg,#f5f7ff,#ffffff); margin-top:12px; color:#0b3c79; font-weight:600}
+  </style>
+</head>
+<body>
+  <!-- ================= Header ================= -->
+  <header class="site-header" role="banner" aria-label="Site başlığı">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">TD</div>
+      <div>
+        <h1>Diş Tedavi Platformu</h1>
+        <p>Hızlı görsel seçim → anında fiyat teklifi</p>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn btn-primary" id="saveLocalBtn" title="Seçimi kaydet">Kaydet</button>
+      <button class="btn btn-ghost" id="loadLocalBtn">Yükle</button>
+    </div>
+  </header>
+
+  <!-- ================= Page ================= -->
+  <main class="page" role="main">
+
+    <!-- LEFT: main interactive area -->
+    <section class="card">
+      <div class="hero">
+        <div class="big">Diş haritanızı tıklayın — her dişe tedavi atayın</div>
+        <div class="lead">Sağ üstten başlayarak 1–32 arası diş numaralarını görebilirsiniz. Her dişe tıkladığınızda küçük bir pencereden tedavi türünü seçin (İmplant, Zirkonyum, Kombine).</div>
+      </div>
+
+      <div class="tooth-map" aria-label="Diş haritası" role="region">
+        <h2 style="font-size:1.05rem; margin-bottom:6px">Diş Haritası</h2>
+        <p class="muted-block">32 adet diş gösteriliyor. Her dişe tıklayarak seçim yapabilirsiniz. Seçim özetini sağ tarafta göreceksiniz.</p>
+
+        <!-- tooth grid -->
+        <div class="tooth-grid card" id="teethContainer" aria-live="polite" aria-atomic="true">
+          <!-- JavaScript ile dişler buraya eklenecek (fakat sunmak için başlangıçta boş bırakıyoruz) -->
+        </div>
+
+        <div class="spacer"></div>
+                   
+        <div class="big-note">İpucu: Bir dişi tekrar tıklayarak seçimi kaldırabilirsiniz. Kaydet tuşu ile seçimler yerel hafızaya kaydedilir.</div>
+      </div>
+
+      <!-- price table and faq -->
+      <div style="display:flex; gap:14px; margin-top:18px; flex-direction:column;">
+        <div class="card">
+          <h3 style="margin-bottom:8px">Fiyat Tablosu (örnek)</h3>
+          <table class="pricetable" aria-describedby="price-desc">
+            <thead>
+              <tr><th>Tedavi</th><th>Açıklama</th><th>Birim Fiyat (₺)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>İmplant</td><td>Titanyum vida + porselen üst yapı</td><td>8.500</td></tr>
+              <tr><td>Zirkonyum Kaplama</td><td>Estetik porselen kaplama</td><td>3.500</td></tr>
+              <tr><td>Kombine</td><td>Zirkonyum + İmplant paketi</td><td>12.000</td></tr>
+            </tbody>
+          </table>
+          <small id="price-desc" class="muted">Fiyatlar örnektir; kesin teklif için iletişime geçin.</small>
+        </div>
+
+        <div class="card faq" aria-label="Sıkça Sorulan Sorular">
+          <h3>SSS</h3>
+          <div class="q" data-q="1">İmplant fiyatı sabit mi?</div>
+          <div class="a" data-a="1">İmplant fiyatı dişin durumuna, kemik kalitesine ve ek prosedürlere göre değişebilir. Buradaki fiyat standart bir örnektir.</div>
+
+          <div class="q" data-q="2">Birden fazla diş seçebilir miyim?</div>
+          <div class="a" data-a="2">Evet. İstediğiniz kadar dişi seçip her birine farklı tedavi atayabilirsiniz. Toplam fiyat otomatik hesaplanır.</div>
+
+          <div class="q" data-q="3">Kaydettiğim veriler nerede tutuluyor?</div>
+          <div class="a" data-a="3">Yerel tarayıcı depolamasında (localStorage) saklanır. İsterseniz backend'e gönderme modülü de ekleriz.</div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <div class="card">
+        <h3>Hasta Yorumları</h3>
+        <div class="testimonials" aria-label="Hasta yorumları">
+          <div class="card">
+            <strong>Zeynep A.</strong>
+            <p class="muted">Muazzam bir rehber — fiyat tahmini hızlı ve güvenilir görünüyor.</p>
+          </div>
+          <div class="card">
+            <strong>Mehmet K.</strong>
+            <p class="muted">Arayüz sezgisel, diş seçimi ve fiyat hesaplama güzel çalıştı.</p>
+          </div>
+          <div class="card">
+            <strong>Elif D.</strong>
+            <p class="muted">Tedavi kombinasyonunu tek tek seçebilmek çok pratik.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: summary, inputs -->
+    <aside class="summary-box">
+      <div class="card summary-list" role="complementary" aria-label="Seçim Özeti">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <small class="muted">Seçim Özeti</small>
+            <div id="selectedSummary" style="font-weight:700; margin-top:6px">Henüz diş seçilmedi</div>
+          </div>
+          <div style="text-align:right">
+            <small class="muted">Seçili</small>
+            <div id="countSelected" class="price-big">0</div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <small class="muted">Toplam Tahmini Fiyat</small>
+          <div id="totalPrice" class="price-big">0 ₺</div>
+        </div>
+
+        <div style="margin-top:10px; display:flex; gap:8px">
+          <button class="btn" id="resetBtn">Sıfırla</button>
+          <button class="btn btn-primary" id="exportBtn">Teklifi Oluştur</button>
+        </div>
+
+        <div style="margin-top:12px">
+          <small class="muted">Birim fiyatlar</small>
+          <table class="pricetable" aria-hidden="true">
+            <tbody>
+              <tr><td>İmplant</td><td style="text-align:right">8.500 ₺</td></tr>
+              <tr><td>Zirkonyum</td><td style="text-align:right">3.500 ₺</td></tr>
+              <tr><td>Kombine</td><td style="text-align:right">12.000 ₺</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+ 
+      <div class="card">
+        <h4 style="margin-bottom:8px">Hızlı Tedavi Seç</h4>
+        <div style="display:flex; gap:8px; flex-wrap:wrap">
+          <button class="btn" id="selectAllImplant">Tümüne İmplant</button>
+          <button class="btn" id="selectAllZirk">Tümüne Zirkonyum</button>
+          <button class="btn" id="clearAll">Temizle</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4 style="margin-bottom:8px">İletişim</h4>
+        <small class="muted">Formu doldurup teklif isteyebilirsiniz</small>
+        <form id="contactForm" style="margin-top:12px">
+          <label for="name">Ad Soyad *</label>
+          <input id="name" type="text" placeholder="Adınız Soyadınız" required>
+
+          <label for="email" style="margin-top:8px">E-Posta *</label>
+          <input id="email" type="email" placeholder="ornek@mail.com" required>
+
+          <label for="phone" style="margin-top:8px">Telefon *</label>
+          <input id="phone" type="tel" placeholder="+90 5xx xxx xx xx" required>
+
+          <label style="margin-top:8px">Not (isteğe bağlı)</label>
+          <textarea id="note" rows="3" placeholder="Eklemek istediğiniz not"></textarea>
+
+          <!-- gizli inputlar (JS tarafından doldurulur) -->
+          <input type="hidden" id="teethData">
+          <input type="hidden" id="treatmentData">
+          <input type="hidden" id="priceData">
+
+          <div style="margin-top:10px; display:flex; gap:8px;">
+            <button type="submit" class="btn btn-primary">Teklif İste</button>
+            <button type="button" class="btn" id="copySummary">Özet Kopyala</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <small class="muted">Versiyon</small>
+        <div style="font-weight:700; margin-top:6px">1.0 — Demo</div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    © 2025 — Tuğsem Diş Haritası. Bu arayüz demo amaçlıdır.
+  </footer>
+
+  <!-- ===========================
+       JAVASCRIPT: interactive logic
+       =========================== -->
+  <script>
+    /******************************************************
+     * Diş haritası mantığı
+     * - Her diş için "toothSelections" objesinde kayıt tutulur:
+     *   { 3: "implant", 27: "zirkonyum", ... }
+     * - Özelleştirme: her dişe tıklayınca popup açılır
+     * - Hesaplama: toplam fiyat tedavi türlerine göre hesaplanır
+     * - localStorage ile kaydet / yükle
+     ******************************************************/
+
+    (function(){
+      // DOM referansları
+      const teethContainer = document.getElementById('teethContainer');
+      const selectedSummary = document.getElementById('selectedSummary');
+      const countSelected = document.getElementById('countSelected');
+      const totalPriceEl = document.getElementById('totalPrice');
+      const resetBtn = document.getElementById('resetBtn');
+      const exportBtn = document.getElementById('exportBtn');
+      const selectAllImplantBtn = document.getElementById('selectAllImplant');
+      const selectAllZirkBtn = document.getElementById('selectAllZirk');
+      const clearAllBtn = document.getElementById('clearAll');
+      const saveLocalBtn = document.getElementById('saveLocalBtn');
+      const loadLocalBtn = document.getElementById('loadLocalBtn');
+      const contactForm = document.getElementById('contactForm');
+      const copySummaryBtn = document.getElementById('copySummary');
+     
+      // fiyat bilgisi (örnek)
+      const PRICES = {
+        implant: 8500,
+        zirkonyum: 3500,
+        'zirkonyum+implant': 12000
+      };
+
+      // seçimlerin tutulduğu obje
+      let toothSelections = {}; // example: {1: 'implant', 3: 'zirkonyum'}
+
+      // Tedavi seçenekleri gösterilecek buton listesi
+      const TREAT_OPTIONS = [
+        {key:'implant', label:'İmplant', cls:'impt'},
+        {key:'zirkonyum', label:'Zirkonyum', cls:'zirk'},
+        {key:'zirkonyum+implant', label:'Kombine', cls:'combo'}
+      ];
+
+      // Helper: region adını bul
+      function getRegion(num){
+        num = Number(num);
+        if(num >=1 && num <=8) return 'Sağ Üst';
+        if(num >=9 && num <=16) return 'Sol Üst';
+        if(num >=17 && num <=24) return 'Sağ Alt';
+        return 'Sol Alt';
+      }
+
+      // create the 32 tooth nodes
+      function renderTeeth(){
+        teethContainer.innerHTML = '';
+        for(let i=1;i<=32;i++){
+          const div = document.createElement('div');
+          div.className = 'tooth';
+          div.setAttribute('data-number', i);
+          div.setAttribute('data-region', getRegion(i));
+          div.setAttribute('role','button');
+          div.setAttribute('aria-pressed','false');
+          div.tabIndex = 0;
+
+          const icon = document.createElement('div');
+          icon.className = 'icon';
+          div.appendChild(icon);
+
+          // attach event
+          div.addEventListener('click', (e) => {
+            openTreatmentPopup(div);
+          });
+          div.addEventListener('keydown', (e) => {
+            if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openTreatmentPopup(div) }
+            if(e.key === 'Escape') closeAllPopups();
+          });
+
+          teethContainer.appendChild(div);
+        }
+      }
+
+      // popup kapatma (sayfadaki tüm popup'ları kaldır)
+      function closeAllPopups(){
+        document.querySelectorAll('.treatment-popup').forEach(p => p.remove());
+      }
+
+      // popup oluşturma
+      function openTreatmentPopup(toothEl){
+        closeAllPopups();
+
+        const num = toothEl.getAttribute('data-number');
+        const region = toothEl.getAttribute('data-region');
+
+        const popup = document.createElement('div');
+        popup.className = 'treatment-popup';
+        popup.setAttribute('role','dialog');
+        popup.setAttribute('aria-label', `${region} ${num}. diş tedavi seçenekleri`);
+
+        // başlık (küçük)
+        const title = document.createElement('div');
+        title.style.fontSize = '0.88rem';
+        title.style.fontWeight = 700;
+        title.style.marginRight = '6px';
+        title.textContent = `${region} ${num}. diş`;
+        popup.appendChild(title);
+
+        // seçenek butonları
+        TREAT_OPTIONS.forEach(opt => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = opt.cls;
+          b.textContent = opt.label;
+          b.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            setToothTreatment(num, opt.key);
+            popup.remove();
+          });
+          popup.appendChild(b);
+        });
+
+        // konumlamak için toothEl içine append ediyoruz (absolute)
+        toothEl.appendChild(popup);
+
+        // eğer ekranda taşma varsa popup'ı yukarıya taşı
+        setTimeout(()=> {
+          const rect = popup.getBoundingClientRect();
+          if(rect.top < 40) popup.style.top = '110%'; // alt kısma taşı
+        }, 20);
+      }
+
+      // bir dişe tedavi seçimi atama
+      function setToothTreatment(num, treatmentKey){
+        toothSelections[num] = treatmentKey;
+        updateUI();
+      }
+
+      // bir dişin seçimini kaldır
+      function removeTooth(num){
+        delete toothSelections[num];
+        updateUI();
+      }
+
+      // UI güncelleme (seçilileri işaretle, özet, fiyat)
+      function updateUI(){
+        // mark selected
+        document.querySelectorAll('.tooth').forEach(el => {
+          const n = el.getAttribute('data-number');
+          if(toothSelections[n]){
+            el.classList.add('selected');
+            el.setAttribute('aria-pressed','true');
+            el.title = `${getRegion(n)} ${n}. diş — ${toothSelections[n]}`;
+          } else {
+            el.classList.remove('selected');
+            el.setAttribute('aria-pressed','false');
+            el.removeAttribute('title');
+          }
+        });
+
+        // özet metni
+        const keys = Object.keys(toothSelections).sort((a,b)=>a-b);
+        if(keys.length === 0){
+          selectedSummary.textContent = 'Henüz diş seçilmedi';
+        } else {
+          const sample = keys.slice(0,6).map(k => `${getRegion(k)} ${k}`).join(', ');
+          selectedSummary.textContent = `${sample}${ keys.length>6 ? ' ...' : '' }`;
+        }
+
+        // count
+        countSelected.textContent = keys.length;
+
+        // total price
+        let total = 0;
+        for(const k of Object.values(toothSelections)){
+          total += (PRICES[k]||0);
+        }
+        // animasyon için sınıf değişimi
+        totalPriceEl.classList.remove('price-anim');
+        void totalPriceEl.offsetWidth;
+        totalPriceEl.textContent = `${total.toLocaleString()} ₺`;
+        totalPriceEl.classList.add('price-anim');
+
+        // gizli alanlara doldur
+        document.getElementById('teethData').value = keys.join(',');
+        document.getElementById('treatmentData').value = keys.map(k => `${k}:${toothSelections[k]}`).join(',');
+        document.getElementById('priceData').value = total;
+      }
+
+      // reset
+      function resetAll(){
+        toothSelections = {};
+        updateUI();
+        closeAllPopups();
+      }
+
+      // select all helper
+      function selectAll(type){
+        for(let i=1;i<=32;i++){
+          toothSelections[i] = type;
+        }
+        updateUI();
+      }
+
+      // save / load localStorage
+      function saveToLocal(){
+        try {
+          localStorage.setItem('teeth-selections', JSON.stringify(toothSelections));
+          alert('Seçimler tarayıcıya kaydedildi.');
+        } catch(e){
+          console.error(e);
+          alert('Kaydetme sırasında hata oluştu.');
+        }
+      }
+      function loadFromLocal(){
+        try{
+          const raw = localStorage.getItem('teeth-selections');
+          if(!raw){ alert('Kayıtlı seçim bulunamadı.'); return; }
+          toothSelections = JSON.parse(raw) || {};
+          updateUI();
+          alert('Seçimler yüklendi.');
+        } catch(e){
+          console.error(e);
+          alert('Yükleme sırasında hata oluştu.');
+        }
+      }
+
+      // export (örnek: teklif metni oluşturma)
+      function exportOffer(){
+        const keys = Object.keys(toothSelections).sort((a,b)=>a-b);
+        if(keys.length === 0){
+          alert('Lütfen önce bir veya birkaç diş seçin.');
+          return;
+        }
+        const lines = keys.map(k => `${getRegion(k)} ${k} — ${toothSelections[k]} — ${ (PRICES[toothSelections[k]]||0).toLocaleString() }₺`);
+        const total = keys.reduce((s,k)=> s + (PRICES[toothSelections[k]]||0), 0);
+        const text = `Teklif Özeti\n\n${lines.join('\n')}\n\nToplam: ${total.toLocaleString()} ₺\n\n(Talep eden: lütfen iletişim formunu doldurun)`;
+        // indirme olarak sun
+        const blob = new Blob([text], { type:'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'teklif.txt';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      // copy summary
+      function copySummary(){
+        const text = document.getElementById('priceData').value || totalPriceEl.textContent;
+        navigator.clipboard?.writeText(text.toString()).then(()=> alert('Fiyat kopyalandı: ' + text), ()=> alert('Kopyalama desteklenmiyor.'));
+      }
+
+      // contact form submit
+      contactForm.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const name = document.getElementById('name').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        if(!name || !email || !phone){
+          alert('Lütfen zorunlu alanları doldurun (Ad, e-posta, telefon).'); return;
+        }
+        // örnek: popup ile göster
+        const summary = `Teklif talebi alındı.\n\nİsim: ${name}\nE-posta: ${email}\nTelefon: ${phone}\nSeçilen dişler: ${document.getElementById('teethData').value || 'Yok'}\nToplam: ${document.getElementById('priceData').value || '0'} ₺\n\nTeşekkürler!`;
+        alert(summary);
+        contactForm.reset();
+        resetAll();
+      });
+
+      // attach buttons
+      resetBtn.addEventListener('click', resetAll);
+      exportBtn.addEventListener('click', exportOffer);
+      selectAllImplantBtn.addEventListener('click', ()=> selectAll('implant'));
+      selectAllZirkBtn.addEventListener('click', ()=> selectAll('zirkonyum'));
+      clearAllBtn.addEventListener('click', resetAll);
+      saveLocalBtn.addEventListener('click', saveToLocal);
+      loadLocalBtn.addEventListener('click', loadFromLocal);
+      copySummaryBtn.addEventListener('click', copySummary);
+
+      // init
+      renderTeeth();
+      updateUI();
+
+      // FAQ accordion
+      document.querySelectorAll('.faq .q').forEach(q => {
+        q.addEventListener('click', () => {
+          const a = q.nextElementSibling;
+          if(!a) return;
+          const showing = a.style.display === 'block';
+          document.querySelectorAll('.faq .a').forEach(x => x.style.display = 'none');
+          a.style.display = showing ? 'none' : 'block';
+        });
+      });
+
+      // click outside popup to close
+      document.addEventListener('click', (e) => {
+        if(!e.target.closest('.treatment-popup') && !e.target.closest('.tooth')){
+          closeAllPopups();
+        }
+      });
+
+      // small keyboard shortcut: press "c" to clear
+      document.addEventListener('keydown', (e)=>{
+        if(e.key === 'c' && e.ctrlKey){ resetAll(); alert('Seçimler temizlendi (Ctrl+C).') }
+      });
+
+      // load from local if present on start (optional)
+      try {
+        const preset = localStorage.getItem('teeth-selections');
+        if(preset){
+          // do nothing automatically, leave to user to press "Yükle"
+        }
+      } catch(e){}
+    })();
+  </script>
+</body>
+</html>                                                                                                                    
